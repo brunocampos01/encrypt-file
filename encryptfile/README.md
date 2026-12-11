@@ -1,27 +1,31 @@
 # Notes About Create and Test This Project
 
-## Publishing Module to PyPi
-To upload package to PyPI, I used a tool called [Twine](https://twine.readthedocs.io/en/stable/).
+## Development setup
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+```
+
+## Execute Tests and Lint
+```bash
+pytest
+ruff check .
+ruff format --check .
+```
+CI runs the same checks on Linux, Windows and macOS for Python 3.10 to 3.14.
+
+## Publishing Module to PyPI
+The version is `__version__` in `encryptfile/__init__.py`.
 
 ### Building Package
-To create a source archives (`build`, `dist`, `encrypt_file.egg-info`):
-```
-python setup.py sdist bdist_wheel
-```
-
-To create a source archives (`build`, `dist`, `encrypt_file.egg-info`):
-```
+```bash
+python -m build
 twine check dist/*
 ```
 
 ### Upload
-```
-twine upload dist/*
-```
-
----
-
-## Execute Tests
+To upload the package to PyPI, I use [Twine](https://twine.readthedocs.io/en/stable/):
 ```bash
-pytest tests -vv
+twine upload dist/*
 ```

@@ -1,65 +1,78 @@
-# :page_with_curl:	_Encrypt File_ :lock: 
-[![Python 3](https://img.shields.io/badge/Python-3-blue.svg)](https://www.python.org/downloads/release/python-381/)
+# :page_with_curl:	_Encrypt File_ :lock:
+[![CI](https://github.com/brunocampos01/encrypt-file/actions/workflows/ci.yml/badge.svg)](https://github.com/brunocampos01/encrypt-file/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 ![License](https://img.shields.io/badge/Code%20License-MIT-blue.svg)
 
 CLI to encrypt or decrypt files with only one command
 ```bash
-                                    __     _____ __   
-  ___  ____  ____________  ______  / /_   / __(_) /__ 
+$ encrypt-file encrypt plain_text.txt
+                                    __     _____ __
+  ___  ____  ____________  ______  / /_   / __(_) /__
  / _ \/ __ \/ ___/ ___/ / / / __ \/ __/  / /_/ / / _ \
 /  __/ / / / /__/ /  / /_/ / /_/ / /_   / __/ / /  __/
-\___/_/ /_/\___/_/   \__, / .___/\__/  /_/ /_/_/\___/ 
-                    /____/_/                          
+\___/_/ /_/\___/_/   \__, / .___/\__/  /_/ /_/_/\___/
+                    /____/_/
 
-Encrypt or decrypt files with ONLY ONE COMMAND 
-----------------------------------------------------------------------
-PARAMETERS
-func:		encrypt
-password:	123456
-file_path:	tests/plain_text.txt
-
+Password:
+Repeat password:
 Encrypting ...
-Encrypted file at tests/plain_text.txt.enc
-Execution time: 0.01 seconds                        
+Encrypted file at plain_text.txt.enc
+Execution time: 0.62 seconds
 ```
 The _encrypt file_ is a **CLI** for encrypting and decrypting files.
 
 ## Why should I use the _encrypt file_?
 - **No Code**: When there is no need to code something you can simply use _encrypt file_.
+- **Any file**: text, images, PDFs, archives; large files are processed in chunks.
 - **Abstraction of cryptographic algorithms**: you don't need to know what goes on behind the scenes in _encrypt file_ (but if you want, just see it on github).
 
 ## Requirements
-This project is tested with:
-
-| Requisite      | Version  |
-|----------------|----------|
-| Python         | 3.8.10   |
-| Pip            | 21.2.4   |
+Python 3.10 or newer. Tested on Linux, Windows and macOS.
 
 ## Install
 ```sh
-pip install encrypt-file --prerelease=allow
+pip install encrypt-file
 ```
 
 ## Usage
-- :lock: Encrypt :lock:
+- :lock: Encrypt :lock: (writes `plain_text.txt.enc`)
 ```bash
-encrypt-file \
-          --func encrypt \
-          --file plain_text.txt \
-          --password 123456
+encrypt-file encrypt plain_text.txt
 ```
 
-- :unlock: Decrypt :unlock:
+- :unlock: Decrypt :unlock: (writes `plain_text.txt`)
 ```bash
-encrypt-file \
-          --func decrypt \
-          --file plain_text.txt.enc \
-          --password 123456
+encrypt-file decrypt plain_text.txt.enc
 ```
+
+The password is asked for without showing it. Options:
+
+| Option | Meaning |
+|---|---|
+| `-o PATH`, `--output PATH` | file to write. Default: `FILE.enc` when encrypting; `FILE` without `.enc` (or `FILE.dec`) when decrypting |
+| `-f`, `--force` | overwrite the output file if it exists (by default it is never overwritten) |
+| `--password-file PATH` | read the password from the first line of a file |
+| `ENCRYPT_FILE_PASSWORD` env var | password for scripts |
+| `--password TEXT` | password on the command line; **insecure** (shell history, process list) |
+| `-q`, `--quiet` | print only errors |
+
+The original file is kept. Delete it yourself after checking that the encrypted file decrypts.
 
 ## What is the security level?
-- Even using low-quality passwords, _encrypt file_ tries to make things as secure as possible because it is implemented using **PBKDF2** key deviation with SHA256 hash, a 16-bit random salt and 10,000 rounds.
+- **AES-256-GCM** authenticated encryption: a wrong password or any change to the encrypted file is detected and nothing is written.
+- **PBKDF2-HMAC-SHA256** key derivation with a 16-byte random salt and 600,000 iterations ([OWASP recommendation](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2)), so weak passwords are harder to brute-force. A strong password still matters.
+- Output files are written to a temporary file first and then renamed, so a failure never leaves a half-written file.
+
+### File format (version 2)
+```
+"ENCF" (4 bytes) | version (1) | iterations (4) | salt (16) | nonce (12) | ciphertext | GCM tag (16)
+```
+The header is authenticated together with the ciphertext.
+
+### Upgrading from 2.x
+- The CLI now uses commands: `encrypt-file encrypt FILE` instead of `--func encrypt --file FILE`.
+- Files encrypted with 2.x still decrypt. New files use the version 2 format, which 2.x cannot read.
+- Decrypting `x.enc` now writes `x` instead of overwriting `x.enc`.
 
 ---
 
