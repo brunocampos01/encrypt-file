@@ -74,6 +74,19 @@ The header is authenticated together with the ciphertext.
 - Files encrypted with 2.x still decrypt. New files use the version 2 format, which 2.x cannot read.
 - Decrypting `x.enc` now writes `x` instead of overwriting `x.enc`.
 
+## Release
+1. Update `__version__` in `encryptfile/__init__.py` and merge to `main`.
+2. Tag and push:
+   ```sh
+   git tag v3.0.0
+   git push origin v3.0.0
+   ```
+3. The [Release workflow](https://github.com/brunocampos01/encrypt-file/blob/main/.github/workflows/release.yml) tests the package, builds it and publishes it to PyPI.
+
+Publishing uses PyPI trusted publishing, so no token is stored in the repo.
+It needs a one-time setup on PyPI: *Manage project → Publishing → Add a trusted publisher* with
+owner `brunocampos01`, repository `encrypt-file`, workflow `release.yml` and environment `pypi`.
+
 ---
 
 <p  align="center">
